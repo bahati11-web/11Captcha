@@ -1,0 +1,20 @@
+{
+  "name": "11captcha",
+  "version": "1.2.0",
+  "description": "Self-hosted open source CAPTCHA platform",
+  "license": "MIT",
+  "author": "Bahati11",
+  "type": "module",
+  "private": true,
+  "bin": { "11captcha": "bin/11captcha.js" },
+  "workspaces": ["packages/sdk-browser", "packages/sdk-server", "dashboard"],
+  "scripts": {
+    "start": "node packages/server/index.js",
+    "build": "npm run build -w dashboard",
+    "migrate": "node bin/11captcha.js migrate",
+    "test": "vitest run"
+  },
+  "dependencies": { "pg": "^8.13.0" },
+  "devDependencies": { "vitest": "^2.1.0" },
+  "engines": { "node": ">=20" }
+}

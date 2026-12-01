@@ -1,0 +1,11 @@
+{
+  "name": "@11captcha/server",
+  "version": "1.2.0",
+  "description": "11Captcha token verification for Node.js, edge runtimes and servers. Never bundle it for the browser.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "engines": { "node": ">=18" }
+}

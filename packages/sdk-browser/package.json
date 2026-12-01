@@ -1,0 +1,11 @@
+{
+  "name": "@11captcha/browser",
+  "version": "1.2.0",
+  "description": "11Captcha widget loader for browsers. Contains no secret handling.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "sideEffects": false,
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } }
+}

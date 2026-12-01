@@ -1,0 +1,535 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "11Captcha API",
+    "version": "1.2.0",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3011"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Server and database are reachable"
+          }
+        }
+      }
+    },
+    "/api/challenge": {
+      "post": {
+        "summary": "Create a challenge",
+        "description": "The Origin header must match the domain of the site.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "siteKey"
+                ],
+                "properties": {
+                  "siteKey": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Challenge payload; fields depend on type (math, pow, invisible)"
+          },
+          "403": {
+            "description": "origin_not_allowed"
+          },
+          "404": {
+            "description": "unknown_site"
+          },
+          "429": {
+            "description": "rate_limited"
+          }
+        }
+      }
+    },
+    "/api/solve": {
+      "post": {
+        "summary": "Submit an answer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "answer"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "answer": {},
+                  "signals": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "token and expires_in"
+          },
+          "400": {
+            "description": "wrong or expired"
+          },
+          "403": {
+            "description": "origin_not_allowed"
+          },
+          "429": {
+            "description": "rate_limited"
+          }
+        }
+      }
+    },
+    "/api/siteverify": {
+      "post": {
+        "summary": "Verify a token from your server",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "secret",
+                  "response"
+                ],
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "type": "string"
+                  },
+                  "remoteip": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "success, challenge_ts, hostname, error-codes"
+          },
+          "400": {
+            "description": "missing input"
+          },
+          "401": {
+            "description": "invalid-input-secret"
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "summary": "Public site configuration",
+        "parameters": [
+          {
+            "name": "siteKey",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "type, lang, theme"
+          },
+          "404": {
+            "description": "unknown_site"
+          }
+        }
+      }
+    },
+    "/api/locales": {
+      "get": {
+        "summary": "Available languages",
+        "responses": {
+          "200": {
+            "description": "locales: code and name"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Create the first administrator",
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session cookie set"
+          },
+          "403": {
+            "description": "registration_closed"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Sign in",
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session cookie set"
+          },
+          "401": {
+            "description": "invalid_credentials"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Sign out",
+        "responses": {
+          "200": {
+            "description": "Cookie cleared"
+          }
+        }
+      }
+    },
+    "/api/auth/logout-all": {
+      "post": {
+        "summary": "Invalidate every session",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "summary": "Change password",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "401": {
+            "description": "invalid_credentials"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Current administrator",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "email, created, sites"
+          }
+        }
+      }
+    },
+    "/api/sites": {
+      "get": {
+        "summary": "List sites",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "sites"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a site",
+        "description": "The secret key is returned once.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "site and secret_key"
+          }
+        }
+      }
+    },
+    "/api/sites/{id}": {
+      "get": {
+        "summary": "Get a site",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "site"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update a site",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "site"
+          },
+          "400": {
+            "description": "invalid_settings"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a site",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/sites/{id}/rotate": {
+      "post": {
+        "summary": "Regenerate keys",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "site and secret_key"
+          }
+        }
+      }
+    },
+    "/api/sites/{id}/stats": {
+      "get": {
+        "summary": "Statistics of one site",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "rows: day, kind, n"
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "summary": "Statistics of all sites",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "rows: day, kind, n"
+          }
+        }
+      }
+    },
+    "/api/system/info": {
+      "get": {
+        "summary": "Version, uptime, migrations",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "System information"
+          }
+        }
+      }
+    },
+    "/api/system/backups": {
+      "get": {
+        "summary": "List backups",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "backups"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a backup",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "backup"
+          }
+        }
+      }
+    },
+    "/api/system/backups/{name}": {
+      "get": {
+        "summary": "Download a backup",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "gzip file"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a backup",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/sites/{id}/blocklist": {
+      "get": {
+        "summary": "List blocked addresses of a site",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "rules"
+          }
+        }
+      },
+      "post": {
+        "summary": "Block an IP address or IPv4 CIDR range",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "rule"
+          },
+          "400": {
+            "description": "invalid_rule or limit_reached"
+          }
+        }
+      }
+    },
+    "/api/sites/{id}/blocklist/{ruleId}": {
+      "delete": {
+        "summary": "Remove a blocked address",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "c11_session"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-requested-with"
+      }
+    }
+  }
+}
