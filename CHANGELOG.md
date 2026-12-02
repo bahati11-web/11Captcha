@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1
+
+Stable release.
+
+Security
+- A single address can no longer use up the global rate limit of a site: new limit of 60 requests per minute per address and per site
+- Refused requests are no longer kept in the rate limiter memory
+- Backups are now restricted to the first administrator account
+
+Changes
+- New sites use the Proof of Work challenge by default; existing sites are unchanged
+- Docker builds use npm ci with the lock file
+- SECURITY.md added with private vulnerability reporting
+
 ## 1.2.0
 
 Anti-spam

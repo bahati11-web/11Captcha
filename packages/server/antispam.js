@@ -8,9 +8,10 @@ const FAIL_WINDOW = 900000;
 export const limited = (key, max, windowMs) => {
   const now = Date.now();
   const list = (hits.get(key) || []).filter(t => now - t < windowMs);
-  list.push(now);
+  const over = list.length >= max;
+  if (!over) list.push(now);
   hits.set(key, list);
-  return list.length > max;
+  return over;
 };
 
 const recent = key => {

@@ -1,6 +1,6 @@
 {
   "name": "@11captcha/browser",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "11Captcha widget loader for browsers. Contains no secret handling.",
   "license": "MIT",
   "type": "module",

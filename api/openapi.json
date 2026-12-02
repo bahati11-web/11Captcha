@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "11Captcha API",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "license": {
       "name": "MIT"
     }

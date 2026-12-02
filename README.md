@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-0066FF?style=flat-square" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.2.1-0066FF?style=flat-square" alt="Version 1.2.1">
   <img src="https://img.shields.io/badge/license-MIT-22C55E?style=flat-square" alt="MIT License">
   <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20+">
   <img src="https://img.shields.io/badge/PostgreSQL-12%2B-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 12+">
@@ -116,7 +116,7 @@ See the [documentation](https://bahati11-site.pages.dev/11captcha/docs) for all 
 
 **Production checklist:** use HTTPS, set `COOKIE_SECURE=true`, set `TRUST_PROXY` to your number of proxies, and run a single instance (anti-abuse counters are kept in memory).
 
-**Vulnerabilities:** report them privately to the maintainer, not in a public issue.
+**Vulnerabilities:** do not open a public issue. Use [private vulnerability reporting](https://github.com/bahati11-web/11Captcha/security/advisories/new). See [SECURITY.md](SECURITY.md).
 
 ## Development
 

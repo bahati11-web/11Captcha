@@ -22,7 +22,7 @@ const started = Date.now();
 const SESSION_MS = 7 * 86400000;
 const themes = ['light', 'dark'];
 const SITE_COLS = 'id, name, domain, site_key, secret_hint, type, difficulty, lang, theme, allow_localhost, adaptive, block_automation, token_ttl, protection, rate_limit, created';
-const DEFAULTS = { name: '', domain: '', type: 'math', difficulty: 4, lang: 'en', theme: 'light', allow_localhost: false, adaptive: true, block_automation: true, token_ttl: 300, protection: 'standard', rate_limit: 600 };
+const DEFAULTS = { name: '', domain: '', type: 'pow', difficulty: 4, lang: 'en', theme: 'light', allow_localhost: false, adaptive: true, block_automation: true, token_ttl: 300, protection: 'standard', rate_limit: 600 };
 const backupHours = process.env.BACKUP_INTERVAL_HOURS === undefined ? 24 : Number(process.env.BACKUP_INTERVAL_HOURS);
 const backupKeep = Number(process.env.BACKUP_KEEP) || 7;
 
@@ -213,6 +213,10 @@ const gate = async (site, req, ip) => {
   if (wait > 0) {
     await noteBlocked(site.id);
     return [429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(wait / 1000)) }];
+  }
+  if (limited('i:' + ip + ':' + site.id, 60, 60000)) {
+    await noteBlocked(site.id);
+    return [429, { error: 'rate_limited' }];
   }
   if (limited('g:' + site.id, site.rate_limit, 60000)) {
     await noteBlocked(site.id);
@@ -453,13 +457,13 @@ on('GET', '/api/system/info', async () => {
   }];
 }, 'admin');
 
-on('GET', '/api/system/backups', async () => [200, { backups: await listBackups() }], 'admin');
+on('GET', '/api/system/backups', async () => [200, { backups: await listBackups() }], 'owner');
 
 on('POST', '/api/system/backups', async ({ body }) => {
   const b = await createBackup({ events: body.events !== false });
   await pruneBackups(backupKeep);
   return [201, { backup: b }];
-}, 'admin');
+}, 'owner');
 
 on('GET', '/api/system/backups/([^/]+)', async ({ res, params }) => {
   const file = backupPath(params[0]);
@@ -472,9 +476,9 @@ on('GET', '/api/system/backups/([^/]+)', async ({ res, params }) => {
   } catch {
     return [404, { error: 'not_found' }];
   }
-}, 'admin');
+}, 'owner');
 
-on('DELETE', '/api/system/backups/([^/]+)', async ({ params }) => ((await deleteBackup(params[0])) ? [200, { ok: true }] : [404, { error: 'not_found' }]), 'admin');
+on('DELETE', '/api/system/backups/([^/]+)', async ({ params }) => ((await deleteBackup(params[0])) ? [200, { ok: true }] : [404, { error: 'not_found' }]), 'owner');
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '600' };
 const publicApi = new Set(['/api/challenge', '/api/solve', '/api/siteverify', '/api/config', '/api/locales']);
@@ -507,13 +511,17 @@ const server = http.createServer(async (req, res) => {
       const m = url.pathname.match(r.re);
       if (!m) continue;
       let admin = null;
-      if (r.mode === 'admin' || r.mode === 'csrf') {
+      if (r.mode !== 'public') {
         if (limited('a:' + ip, 600, 60000)) return json(res, 429, { error: 'rate_limited' });
         if (req.method !== 'GET' && !csrfOk(req)) return json(res, 403, { error: 'forbidden' });
       }
-      if (r.mode === 'admin') {
+      if (r.mode === 'admin' || r.mode === 'owner') {
         admin = await authenticate(req);
         if (!admin) return json(res, 401, { error: 'unauthorized' });
+      }
+      if (r.mode === 'owner') {
+        const [{ first }] = await q('select min(id) as first from admins');
+        if (String(first) !== String(admin)) return json(res, 403, { error: 'forbidden' });
       }
       const body = req.method === 'GET' || req.method === 'DELETE' ? {} : await readBody(req);
       const out = await r.handler({ req, res, url, ip, body, params: m.slice(1), admin });

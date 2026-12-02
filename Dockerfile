@@ -1,21 +1,21 @@
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY packages/sdk-browser/package.json packages/sdk-browser/package.json
 COPY packages/sdk-server/package.json packages/sdk-server/package.json
 COPY dashboard/package.json dashboard/package.json
-RUN npm install
+RUN npm ci
 COPY dashboard dashboard
 RUN npm run build -w dashboard
 
 FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY packages/sdk-browser/package.json packages/sdk-browser/package.json
 COPY packages/sdk-server/package.json packages/sdk-server/package.json
 COPY dashboard/package.json dashboard/package.json
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 COPY packages packages
 COPY database database
 COPY locales locales
