@@ -1,161 +1,155 @@
-<h1 align="center">11Captcha</h1>
-
 <p align="center">
-  <strong>Self-hosted CAPTCHA protection for everyone.</strong>
+  <img src="assets/logo.png" alt="11Captcha" width="480">
 </p>
 
 <p align="center">
-  Open source CAPTCHA infrastructure.<br>
-  Complete control over your security, data and privacy.
+  <strong>Open-source, self-hosted CAPTCHA protection.</strong><br>
+  Your server, your data, no third-party CAPTCHA service.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/11Captcha-v1.2.0-6366F1?style=for-the-badge">
-  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Self--Hosted-Yes-0EA5E9?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Status-Active-6366F1?style=for-the-badge">
+  <img src="https://img.shields.io/badge/version-1.2.0-0066FF?style=flat-square" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/license-MIT-22C55E?style=flat-square" alt="MIT License">
+  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20+">
+  <img src="https://img.shields.io/badge/PostgreSQL-12%2B-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 12+">
+</p>
+
+<p align="center">
+  <a href="https://bahati11-site.pages.dev/11captcha/docs"><b>Documentation</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#integration">Integration</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#contributing">Contributing</a>
 </p>
 
 ---
 
-11Captcha is an open-source CAPTCHA solution that you can host on your own server. Manage your websites, API keys, security settings and analytics from a modern dashboard. No third-party CAPTCHA services required.
-
 ## Features
 
-- **Multiple challenges:** Math, Proof of Work, Invisible and Random modes.
-- **Lightweight widget:** Accessible, responsive and available in 6 languages.
-- **Modern dashboard:** Manage websites, API keys, settings and analytics.
-- **REST API:** Easy integration with your applications.
-- **Advanced security:** Rate limiting, adaptive difficulty, bot detection and IP blocking.
-- **Privacy-focused:** Your data stays on your own infrastructure.
-- **Backup & Restore:** Automated backups and database recovery.
-- **Developer-friendly:** Separate browser and server SDKs.
+| | |
+|---|---|
+| **Challenges** | Math, Proof of Work, Invisible and Random |
+| **Widget** | Accessible, light and dark themes, 6 languages (`fr` `en` `es` `de` `it` `pt`) |
+| **Dashboard** | Websites, API keys, settings and analytics |
+| **Anti-spam** | Risk scoring, rate limiting, adaptive difficulty, progressive bans, blocklists |
+| **SDKs** | Separate `@11captcha/browser` and `@11captcha/server` packages |
+| **Operations** | REST API, CLI, automatic backups, SQL migrations |
 
-## Tech Stack
+**Built with** Node.js, React, TypeScript, PostgreSQL and Docker.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
-</p>
+## Quick start
 
-## Requirements
-
-- Docker & Docker Compose
-- Or Node.js 20+
-- PostgreSQL 12+
-
-## Installation
-
-Clone the repository:
+### Docker (recommended)
 
 ```bash
 git clone https://github.com/bahati11-web/11Captcha.git
 cd 11Captcha
 cp .env.example .env
+openssl rand -hex 32   # use the output as APP_SECRET
 ```
 
-Configure your `.env` file with a database password and an application secret.
-
-Generate a secure secret:
-
-```bash
-openssl rand -hex 32
-```
-
-Start the application:
+Set `APP_SECRET` and `POSTGRES_PASSWORD` in `.env`, then start:
 
 ```bash
 docker compose up -d --build
 ```
 
-Access the dashboard:
+### Without Docker
 
-```text
-http://localhost:3011
+Requires Node.js 20+ and PostgreSQL 12+. From the cloned repository:
+
+```bash
+node bin/11captcha.js install
+# start PostgreSQL and check DATABASE_URL in .env
+node bin/11captcha.js start
 ```
 
-The first registered account automatically becomes the administrator.
+### First website
+
+1. Open `http://localhost:3011` and create the administrator account (the first one registered).
+2. In the dashboard, add your domain without the protocol (`example.com`).
+3. Copy the site key and the secret key. **The secret key is shown only once.**
 
 ## Integration
 
-Add the widget to your HTML page:
+### 1. Add the widget
 
 ```html
 <script src="https://captcha.example.com/widget.js" async></script>
 
 <form method="POST" action="/contact">
   <input type="email" name="email" required>
-
-  <div
-    class="c11-captcha"
-    data-sitekey="YOUR_SITE_KEY">
-  </div>
-
-  <button type="submit">Submit</button>
+  <div class="c11-captcha" data-sitekey="11c_pk_..."></div>
+  <button type="submit">Send</button>
 </form>
 ```
 
-**Important:** Always verify CAPTCHA tokens on your backend using your secret API key.
+The form submits the token in the `c11-token` field.
 
-## Documentation
+### 2. Verify on your server
 
-Coming soon.
-
-## Development
-
-Install dependencies:
-
-```bash
-npm install
+```js
+async function captchaOk(token, ip) {
+  const res = await fetch('https://captcha.example.com/api/siteverify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ secret: process.env.CAPTCHA_SECRET, response: token, remoteip: ip })
+  });
+  const data = await res.json();
+  return data.success === true;
+}
 ```
 
-Run tests:
+> [!IMPORTANT]
+> Always verify tokens on your backend. Never expose the secret key in browser code. Tokens are single-use.
 
-```bash
-npm test
-```
+## Configuration
 
-Start the dashboard development server:
+| Variable | Default | Description |
+|---|---|---|
+| `APP_SECRET` | generated | Application secret, 32 characters minimum (required with Docker Compose) |
+| `POSTGRES_PASSWORD` | none | Database password (required with Docker Compose) |
+| `DATABASE_URL` | none | PostgreSQL connection string (built automatically by Compose) |
+| `PORT` | `3011` | Listening port |
+| `ALLOW_REGISTER` | `false` | Allow additional administrator accounts |
+| `TRUST_PROXY` | `0` | Number of trusted reverse proxies |
+| `COOKIE_SECURE` | `false` | Force the `Secure` cookie attribute |
+| `BACKUP_INTERVAL_HOURS` | `24` | Automatic backup interval (`0` disables) |
+| `BACKUP_KEEP` | `7` | Number of backups kept |
 
-```bash
-npm run dev -w dashboard
-```
+See the [documentation](https://bahati11-site.pages.dev/11captcha/docs) for all options.
 
 ## Security
 
-11Captcha implements multiple security mechanisms to protect your applications and data:
+- HttpOnly, SameSite=Strict session cookies
+- Passwords hashed with scrypt; secret keys and tokens stored as hashes
+- Password changes invalidate other sessions
+- Origin validation, strict Content Security Policy and security headers
+- No IP addresses in analytics
 
-- **Secure sessions:** HttpOnly and SameSite=Strict cookies.
-- **Password protection:** Passwords hashed using scrypt.
-- **API security:** Secret keys and tokens stored as hashes.
-- **Session management:** Password changes invalidate other active sessions.
-- **Request protection:** Origin validation and dedicated security headers.
-- **Content Security Policy:** Strict CSP and standard security headers.
-- **Privacy:** No IP addresses stored in analytics.
-- **Abuse prevention:** Rate limiting, progressive IP bans and adaptive difficulty.
+**Production checklist:** use HTTPS, set `COOKIE_SECURE=true`, set `TRUST_PROXY` to your number of proxies, and run a single instance (anti-abuse counters are kept in memory).
 
-**Reverse Proxy:** If deployed behind a reverse proxy, configure `TRUST_PROXY` correctly to ensure accurate IP detection and rate limiting.
+**Vulnerabilities:** report them privately to the maintainer, not in a public issue.
 
-**Vulnerability Disclosure:** Please report security vulnerabilities privately to the maintainer instead of opening a public issue.
+## Development
+
+```bash
+npm install
+npm test
+npm run dev -w dashboard
+npm run build
+```
 
 ## Contributing
 
-Contributions are welcome! Help improve 11Captcha by following the steps below:
+1. Fork the repository and create a branch.
+2. Make your changes and run `npm test`.
+3. Open a Pull Request against `main`.
 
-1. Fork this repository.
-2. Create a new branch for your changes.
-3. Make your changes and run the tests.
-4. Commit and push your changes to your fork.
-5. Open a Pull Request against the `main` branch.
-6. Wait for the maintainer's review and approval.
-
-All Pull Requests are subject to review before being merged.
+All Pull Requests are reviewed before being merged.
 
 ---
 
 <p align="center">
-  © 2026 11Captcha · Maintained by Bahati11
+  © 2026 11Captcha · Maintained by <a href="https://bahati11-site.pages.dev/">Bahati11</a>
 </p>
