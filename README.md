@@ -24,19 +24,6 @@
 
 ---
 
-## Features
-
-| | |
-|---|---|
-| **Challenges** | Math, Proof of Work, Invisible and Random |
-| **Widget** | Accessible, light and dark themes, 6 languages (`fr` `en` `es` `de` `it` `pt`) |
-| **Dashboard** | Websites, API keys, settings and analytics |
-| **Anti-spam** | Risk scoring, rate limiting, adaptive difficulty, progressive bans, blocklists |
-| **SDKs** | Separate `@11captcha/browser` and `@11captcha/server` packages |
-| **Operations** | REST API, CLI, automatic backups, SQL migrations |
-
-**Built with** Node.js, React, TypeScript, PostgreSQL and Docker.
-
 ## Quick start
 
 ### Docker (recommended)
